@@ -1,14 +1,24 @@
-import { Grid3x3, Grid2x2, Columns2, Rows3 } from "lucide-react";
+import { Grid3x3, Grid2x2, Columns2, Rows3, Crop } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
 export interface GridConfig {
   rows: number;
   cols: number;
+  isCustom?: boolean;
+  customSize?: {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    pageWidth: number;
+    pageHeight: number;
+  };
 }
 
 interface GridSelectorProps {
   onSelect: (config: GridConfig) => void;
+  onCustomClick: () => void;
   selected: GridConfig | null;
 }
 
@@ -21,7 +31,7 @@ const gridPresets = [
   { rows: 3, cols: 3, label: "9 Pages (3×3)", icon: Grid3x3 },
 ];
 
-export const GridSelector = ({ onSelect, selected }: GridSelectorProps) => {
+export const GridSelector = ({ onSelect, onCustomClick, selected }: GridSelectorProps) => {
   const isSelected = (preset: GridConfig) =>
     selected?.rows === preset.rows && selected?.cols === preset.cols;
 
@@ -49,6 +59,15 @@ export const GridSelector = ({ onSelect, selected }: GridSelectorProps) => {
             </Button>
           );
         })}
+        
+        <Button
+          variant={selected?.isCustom ? "default" : "outline"}
+          className="h-auto py-4 flex flex-col gap-2"
+          onClick={onCustomClick}
+        >
+          <Crop className="w-6 h-6" />
+          <span className="text-xs font-medium">Custom Size</span>
+        </Button>
       </div>
     </Card>
   );

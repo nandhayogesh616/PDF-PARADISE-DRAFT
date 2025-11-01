@@ -5,12 +5,14 @@ import { FileUpload } from "@/components/FileUpload";
 import { GridSelector, GridConfig } from "@/components/GridSelector";
 import { PDFPreview } from "@/components/PDFPreview";
 import { ProcessingView } from "@/components/ProcessingView";
+import { CustomCropView, CropSelection } from "@/components/CustomCropView";
 import {
   splitPDF,
   downloadAsZip,
   downloadIndividual,
   SplitProgress,
 } from "@/lib/pdfSplitter";
+import { splitPDFCustom } from "@/lib/customPdfSplitter";
 import { toast } from "sonner";
 
 const Index = () => {
@@ -19,13 +21,38 @@ const Index = () => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [progress, setProgress] = useState<SplitProgress | null>(null);
   const [splitFiles, setSplitFiles] = useState<Blob[]>([]);
+  const [showCustomCrop, setShowCustomCrop] = useState(false);
 
   const handleFileSelect = (file: File) => {
     setSelectedFile(file);
     setGridConfig(null);
     setSplitFiles([]);
     setProgress(null);
+    setShowCustomCrop(false);
     toast.success("PDF uploaded successfully!");
+  };
+
+  const handleCustomClick = () => {
+    setShowCustomCrop(true);
+    setGridConfig(null);
+  };
+
+  const handleCropComplete = (selection: CropSelection) => {
+    const cols = Math.floor(selection.pageWidth / selection.width);
+    const rows = Math.floor(selection.pageHeight / selection.height);
+    
+    setGridConfig({
+      rows,
+      cols,
+      isCustom: true,
+      customSize: selection,
+    });
+    setShowCustomCrop(false);
+    toast.success(`Custom crop applied: ${rows}×${cols} grid`);
+  };
+
+  const handleCropCancel = () => {
+    setShowCustomCrop(false);
   };
 
   const handleSplit = async () => {
@@ -38,7 +65,16 @@ const Index = () => {
     setProgress({ current: 0, total: gridConfig.rows * gridConfig.cols, percentage: 0 });
 
     try {
-      const files = await splitPDF(selectedFile, gridConfig, setProgress);
+      let files: Blob[];
+      
+      if (gridConfig.isCustom && gridConfig.customSize) {
+        // Use custom splitting
+        files = await splitPDFCustom(selectedFile, gridConfig.customSize, setProgress);
+      } else {
+        // Use regular grid splitting
+        files = await splitPDF(selectedFile, gridConfig, setProgress);
+      }
+      
       setSplitFiles(files);
       toast.success(`Successfully split PDF into ${files.length} pages!`);
     } catch (error) {
@@ -68,6 +104,7 @@ const Index = () => {
     setGridConfig(null);
     setSplitFiles([]);
     setProgress(null);
+    setShowCustomCrop(false);
   };
 
   return (
@@ -156,31 +193,47 @@ const Index = () => {
 
             <div className="grid lg:grid-cols-2 gap-6">
               <div className="space-y-6">
-                <GridSelector onSelect={setGridConfig} selected={gridConfig} />
+                {showCustomCrop ? (
+                  <CustomCropView
+                    file={selectedFile}
+                    onCropComplete={handleCropComplete}
+                    onCancel={handleCropCancel}
+                  />
+                ) : (
+                  <>
+                    <GridSelector 
+                      onSelect={setGridConfig} 
+                      onCustomClick={handleCustomClick}
+                      selected={gridConfig} 
+                    />
 
-                {gridConfig && (
-                  <Button
-                    onClick={handleSplit}
-                    disabled={isProcessing}
-                    size="lg"
-                    className="w-full"
-                    variant="accent"
-                  >
-                    <Scissors className="mr-2" />
-                    {isProcessing ? "Splitting..." : "Split PDF"}
-                  </Button>
+                    {gridConfig && !showCustomCrop && (
+                      <Button
+                        onClick={handleSplit}
+                        disabled={isProcessing}
+                        size="lg"
+                        className="w-full"
+                        variant="accent"
+                      >
+                        <Scissors className="mr-2" />
+                        {isProcessing ? "Splitting..." : "Split PDF"}
+                      </Button>
+                    )}
+
+                    <ProcessingView
+                      progress={progress}
+                      isProcessing={isProcessing}
+                      splitFiles={splitFiles}
+                      onDownloadZip={handleDownloadZip}
+                      onDownloadIndividual={handleDownloadIndividual}
+                    />
+                  </>
                 )}
-
-                <ProcessingView
-                  progress={progress}
-                  isProcessing={isProcessing}
-                  splitFiles={splitFiles}
-                  onDownloadZip={handleDownloadZip}
-                  onDownloadIndividual={handleDownloadIndividual}
-                />
               </div>
 
-              <PDFPreview file={selectedFile} gridConfig={gridConfig} />
+              {!showCustomCrop && (
+                <PDFPreview file={selectedFile} gridConfig={gridConfig} />
+              )}
             </div>
           </div>
         )}
