@@ -30,33 +30,34 @@ export const FileUpload = ({ onFileSelect }: FileUploadProps) => {
     <Card
       {...getRootProps()}
       className={`
-        relative overflow-hidden border-2 border-dashed cursor-pointer
-        transition-smooth hover:border-primary hover:shadow-card
-        ${isDragActive ? "border-primary bg-primary/5 scale-[1.02]" : "border-border"}
+        relative overflow-hidden border-3 border-dashed cursor-pointer
+        transition-all duration-300 rounded-3xl bg-white shadow-lg
+        ${isDragActive ? "border-black bg-gray-50 scale-[0.98]" : "border-gray-300 hover:border-gray-400 hover:bg-gray-50"}
       `}
     >
       <input {...getInputProps()} />
-      <div className="flex flex-col items-center justify-center p-12 space-y-4">
+      <div className="flex flex-col items-center justify-center p-20 space-y-8">
         <div
           className={`
-          p-6 rounded-full bg-gradient-primary transition-smooth
-          ${isDragActive ? "scale-110" : "scale-100"}
+          p-7 rounded-2xl bg-gray-100 transition-all duration-300
+          ${isDragActive ? "scale-110 bg-gray-200" : "scale-100"}
         `}
         >
           {isDragActive ? (
-            <File className="w-12 h-12 text-white" />
+            <File className="w-16 h-16 text-gray-700" />
           ) : (
-            <Upload className="w-12 h-12 text-white" />
+            <Upload className="w-16 h-16 text-gray-700" />
           )}
         </div>
-        <div className="text-center space-y-2">
-          <p className="text-lg font-semibold">
-            {isDragActive ? "Drop your PDF here" : "Upload PDF to Split"}
+        <div className="text-center space-y-4">
+          <p className="text-2xl font-semibold text-gray-900">
+            {isDragActive ? "Drop your PDF here" : "Upload PDF Document"}
           </p>
-          <p className="text-sm text-muted-foreground">
-            Drag and drop or click to browse
+          <p className="text-lg text-gray-600">
+            Drag & drop or{" "}
+            <span className="font-semibold text-black underline">browse files</span>
           </p>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-base text-gray-500">
             Maximum file size: 50MB
           </p>
         </div>

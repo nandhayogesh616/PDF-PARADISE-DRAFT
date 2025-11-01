@@ -1,10 +1,8 @@
 import { PDFDocument } from "pdf-lib";
-import * as pdfjsLib from "pdfjs-dist";
+import { pdfjsLib } from "@/lib/pdfConfig";
 import JSZip from "jszip";
 import { saveAs } from "file-saver";
 import { GridConfig } from "@/components/GridSelector";
-
-pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.js`;
 
 export interface SplitProgress {
   current: number;

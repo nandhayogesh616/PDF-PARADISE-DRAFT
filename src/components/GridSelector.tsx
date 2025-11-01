@@ -36,37 +36,37 @@ export const GridSelector = ({ onSelect, onCustomClick, selected }: GridSelector
     selected?.rows === preset.rows && selected?.cols === preset.cols;
 
   return (
-    <Card className="p-6 space-y-4 shadow-card">
+    <Card className="p-8 space-y-6 shadow-lg border-gray-200">
       <div className="space-y-2">
-        <h3 className="text-lg font-semibold">Select Grid Layout</h3>
-        <p className="text-sm text-muted-foreground">
-          Choose how your pages are arranged
+        <h3 className="text-2xl font-bold text-gray-900">Select Grid Layout</h3>
+        <p className="text-base text-gray-600">
+          Choose how your pages are arranged on each page
         </p>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
         {gridPresets.map((preset) => {
           const Icon = preset.icon;
           return (
             <Button
               key={`${preset.rows}-${preset.cols}`}
               variant={isSelected(preset) ? "default" : "outline"}
-              className="h-auto py-4 flex flex-col gap-2"
+              className="h-auto py-8 flex flex-col gap-4 rounded-2xl shadow-sm hover:shadow-md"
               onClick={() => onSelect({ rows: preset.rows, cols: preset.cols })}
             >
-              <Icon className="w-6 h-6" />
-              <span className="text-xs font-medium">{preset.label}</span>
+              <Icon className="w-8 h-8" />
+              <span className="text-base font-semibold">{preset.label}</span>
             </Button>
           );
         })}
         
         <Button
           variant={selected?.isCustom ? "default" : "outline"}
-          className="h-auto py-4 flex flex-col gap-2"
+          className="h-auto py-8 flex flex-col gap-4 rounded-2xl shadow-sm hover:shadow-md"
           onClick={onCustomClick}
         >
-          <Crop className="w-6 h-6" />
-          <span className="text-xs font-medium">Custom Size</span>
+          <Crop className="w-8 h-8" />
+          <span className="text-base font-semibold">Custom Size</span>
         </Button>
       </div>
     </Card>

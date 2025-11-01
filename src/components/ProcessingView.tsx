@@ -11,6 +11,7 @@ interface ProcessingViewProps {
   splitFiles: Blob[];
   onDownloadZip: () => void;
   onDownloadIndividual: () => void;
+  isCombinedPDF?: boolean;
 }
 
 export const ProcessingView = ({
@@ -19,12 +20,13 @@ export const ProcessingView = ({
   splitFiles,
   onDownloadZip,
   onDownloadIndividual,
+  isCombinedPDF = false,
 }: ProcessingViewProps) => {
   return (
-    <Card className="p-6 space-y-6 shadow-card">
+    <Card className="p-8 space-y-6 shadow-lg border-gray-200">
       <div className="space-y-2">
-        <h3 className="text-lg font-semibold">Processing</h3>
-        <p className="text-sm text-muted-foreground">
+        <h3 className="text-xl font-bold text-gray-900">Processing</h3>
+        <p className="text-base text-gray-600">
           {isProcessing
             ? "Splitting your PDF..."
             : splitFiles.length > 0
@@ -34,49 +36,53 @@ export const ProcessingView = ({
       </div>
 
       {progress && (
-        <div className="space-y-2">
+        <div className="space-y-3">
           <div className="flex justify-between text-sm">
-            <span className="text-muted-foreground">
+            <span className="text-gray-600 font-medium">
               Page {progress.current} of {progress.total}
             </span>
-            <span className="font-medium">{progress.percentage}%</span>
+            <span className="font-bold text-black">{progress.percentage}%</span>
           </div>
-          <Progress value={progress.percentage} className="h-2" />
+          <Progress value={progress.percentage} className="h-3 bg-gray-100" />
         </div>
       )}
 
       {isProcessing && (
-        <div className="flex items-center justify-center py-8">
-          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        <div className="flex items-center justify-center py-12">
+          <Loader2 className="w-10 h-10 animate-spin text-gray-700" />
         </div>
       )}
 
       {splitFiles.length > 0 && !isProcessing && (
-        <div className="space-y-3">
-          <p className="text-sm font-medium">
-            Successfully split into {splitFiles.length} pages
+        <div className="space-y-4">
+          <p className="text-base font-semibold text-gray-900">
+            {isCombinedPDF 
+              ? `Successfully created combined PDF with ${progress?.total || splitFiles.length} pages`
+              : `Successfully split into ${splitFiles.length} pages`}
           </p>
 
-          <div className="grid gap-3">
+          <div className="grid gap-4">
             <Button
               onClick={onDownloadZip}
               size="lg"
-              className="w-full"
+              className="w-full shadow-md hover:shadow-lg"
               variant="default"
             >
               <FileArchive className="mr-2" />
-              Download as ZIP
+              {isCombinedPDF ? 'Download Combined PDF' : 'Download as ZIP'}
             </Button>
 
-            <Button
-              onClick={onDownloadIndividual}
-              size="lg"
-              className="w-full"
-              variant="outline"
-            >
-              <Download className="mr-2" />
-              Download Individual Files
-            </Button>
+            {!isCombinedPDF && (
+              <Button
+                onClick={onDownloadIndividual}
+                size="lg"
+                className="w-full shadow-sm hover:shadow-md"
+                variant="outline"
+              >
+                <Download className="mr-2" />
+                Download Individual Files
+              </Button>
+            )}
           </div>
         </div>
       )}
