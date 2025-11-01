@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Crop, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.js`;
 
@@ -24,17 +25,20 @@ interface CustomCropViewProps {
 
 export const CustomCropView = ({ file, onCropComplete, onCancel }: CustomCropViewProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const [isDrawing, setIsDrawing] = useState(false);
   const [startPos, setStartPos] = useState({ x: 0, y: 0 });
   const [currentSelection, setCurrentSelection] = useState<CropSelection | null>(null);
   const [pageSize, setPageSize] = useState({ width: 0, height: 0 });
-  const [scale, setScale] = useState(1.5);
+  const [scale] = useState(2); // Increased scale for better visibility
+  const [pdfLoaded, setPdfLoaded] = useState(false);
 
   useEffect(() => {
     renderPDF();
   }, [file]);
 
   const renderPDF = async () => {
+    setPdfLoaded(false);
     try {
       const arrayBuffer = await file.arrayBuffer();
       const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
@@ -56,6 +60,9 @@ export const CustomCropView = ({ file, onCropComplete, onCancel }: CustomCropVie
         canvasContext: context,
         viewport: viewport,
       } as any).promise;
+
+      setPdfLoaded(true);
+      toast.success("PDF loaded! Click and drag to select an area.");
     } catch (error) {
       console.error("Error rendering PDF:", error);
       toast.error("Failed to load PDF");
@@ -64,16 +71,19 @@ export const CustomCropView = ({ file, onCropComplete, onCancel }: CustomCropVie
 
   const getCanvasCoordinates = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
-    if (!canvas) return { x: 0, y: 0 };
+    const container = containerRef.current;
+    if (!canvas || !container) return { x: 0, y: 0 };
 
     const rect = canvas.getBoundingClientRect();
-    const scaleX = canvas.width / rect.width;
-    const scaleY = canvas.height / rect.height;
+    
+    // Get scroll position
+    const scrollLeft = container.scrollLeft;
+    const scrollTop = container.scrollTop;
 
-    return {
-      x: (e.clientX - rect.left) * scaleX,
-      y: (e.clientY - rect.top) * scaleY,
-    };
+    const x = e.clientX - rect.left + scrollLeft;
+    const y = e.clientY - rect.top + scrollTop;
+
+    return { x, y };
   };
 
   const handleMouseDown = (e: React.MouseEvent<HTMLCanvasElement>) => {
@@ -209,17 +219,32 @@ export const CustomCropView = ({ file, onCropComplete, onCancel }: CustomCropVie
       <div className="space-y-2">
         <h3 className="text-lg font-semibold">Custom Crop Selection</h3>
         <p className="text-sm text-muted-foreground">
-          Click and drag to select the size for one page. The tool will automatically calculate how many pages fit.
+          Click and drag on the PDF to select the size for one page. The tool will automatically calculate how many pages fit.
         </p>
+        {!pdfLoaded && (
+          <p className="text-sm text-primary font-medium">Loading PDF...</p>
+        )}
       </div>
 
-      <div className="flex items-center justify-center bg-muted rounded-lg p-4 min-h-[500px] overflow-auto">
+      <div 
+        ref={containerRef}
+        className="relative bg-muted rounded-lg overflow-auto border-2 border-border"
+        style={{ 
+          height: "600px",
+          cursor: isDrawing ? "crosshair" : "default"
+        }}
+      >
         <canvas
           ref={canvasRef}
-          className="max-w-full h-auto shadow-lg cursor-crosshair"
+          className="block"
           onMouseDown={handleMouseDown}
           onMouseMove={handleMouseMove}
           onMouseUp={handleMouseUp}
+          onMouseLeave={handleMouseUp}
+          style={{ 
+            cursor: "crosshair",
+            display: "block"
+          }}
         />
       </div>
 
