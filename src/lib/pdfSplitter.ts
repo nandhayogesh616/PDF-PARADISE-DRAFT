@@ -67,8 +67,8 @@ export const downloadAsZip = async (
   files: Blob[],
   originalFileName: string
 ) => {
-  const zip = new JSZip();
   const baseName = originalFileName.replace(".pdf", "");
+  const zip = new JSZip();
 
   files.forEach((blob, index) => {
     const fileName = `${baseName}_page-${index + 1}.pdf`;
@@ -76,15 +76,64 @@ export const downloadAsZip = async (
   });
 
   const zipBlob = await zip.generateAsync({ type: "blob" });
+  
+  // Check if File System Access API is supported
+  if ('showSaveFilePicker' in window) {
+    try {
+      const handle = await (window as any).showSaveFilePicker({
+        suggestedName: `${baseName}_split.zip`,
+        types: [{
+          description: 'ZIP Archive',
+          accept: { 'application/zip': ['.zip'] },
+        }],
+      });
+      
+      const writable = await handle.createWritable();
+      await writable.write(zipBlob);
+      await writable.close();
+      return;
+    } catch (err: any) {
+      // User cancelled or error occurred, fall back to saveAs
+      if (err.name !== 'AbortError') {
+        console.error('Error saving file:', err);
+      }
+    }
+  }
+  
+  // Fallback to file-saver
   saveAs(zipBlob, `${baseName}_split.zip`);
 };
 
-export const downloadIndividual = (
+export const downloadIndividual = async (
   files: Blob[],
   originalFileName: string
 ) => {
   const baseName = originalFileName.replace(".pdf", "");
 
+  // Check if File System Access API is supported
+  if ('showDirectoryPicker' in window) {
+    try {
+      const dirHandle = await (window as any).showDirectoryPicker({
+        mode: 'readwrite',
+      });
+      
+      for (let index = 0; index < files.length; index++) {
+        const fileName = `${baseName}_page-${index + 1}.pdf`;
+        const fileHandle = await dirHandle.getFileHandle(fileName, { create: true });
+        const writable = await fileHandle.createWritable();
+        await writable.write(files[index]);
+        await writable.close();
+      }
+      return;
+    } catch (err: any) {
+      // User cancelled or error occurred, fall back to saveAs
+      if (err.name !== 'AbortError') {
+        console.error('Error saving files:', err);
+      }
+    }
+  }
+  
+  // Fallback to file-saver (downloads will happen sequentially)
   files.forEach((blob, index) => {
     const fileName = `${baseName}_page-${index + 1}.pdf`;
     saveAs(blob, fileName);
