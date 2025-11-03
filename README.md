@@ -18,11 +18,11 @@ There are several ways of editing your application.
 
 - 🔪 **PDF Splitter** - Split multi-page layouts into individual PDFs
 
-- 📚 **PDF Merger** *(Coming Soon)* - Combine multiple PDF files into one**Use Lovable**
+- 📚 **PDF Merger** - Combine multiple PDF files into one**Use Lovable**
 
-- 🖼️ **PDF to Images** *(Coming Soon)* - Convert PDF pages to JPG/PNG
+- 🖼️ **PDF to Images** - Convert PDF pages to JPG/PNG
 
-- 📄 **Image to PDF** *(Coming Soon)* - Convert images to PDF documentsSimply visit the [Lovable Project](https://lovable.dev/projects/1f20911b-ca0c-4d26-a44e-1ab8d285ec1d) and start prompting.
+- 📄 **Image to PDF** - Convert images to PDF documentsSimply visit the [Lovable Project](https://lovable.dev/projects/1f20911b-ca0c-4d26-a44e-1ab8d285ec1d) and start prompting.
 
 - 🗜️ **PDF Compressor** *(Coming Soon)* - Reduce PDF file size
 
@@ -176,11 +176,11 @@ PDF Paradise follows a modern, clean design inspired by contemporary SaaS applic
 ## 🗺️ Roadmap
 
 - [x] PDF Splitter
-- [ ] PDF Merger
-- [ ] PDF to Images
-- [ ] Image to PDF
-- [ ] PDF Compressor
-- [ ] Page Extractor
+- [x] PDF Merger
+- [x] PDF to Images
+- [x] Image to PDF
+- [x] PDF Compressor
+- [x] Page Extractor
 
 ---
 

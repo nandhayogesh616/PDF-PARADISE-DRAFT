@@ -19,7 +19,13 @@ const Home = () => {
       id: "splitter",
       icon: Scissors,
       title: "PDF Splitter",
-      description: "Split multi-page layouts into individual PDFs",
+      description: "Split multi-page layouts into individual PDFs with customizable grid patterns",
+      functions: [
+        "Choose grid layout (1x2, 2x2, 3x3, etc.)",
+        "Preview before splitting",
+        "Download all pages at once",
+        "Support for any PDF size"
+      ],
       color: "bg-blue-50",
       iconColor: "text-blue-600",
       link: "/splitter",
@@ -29,51 +35,81 @@ const Home = () => {
       id: "merger",
       icon: Merge,
       title: "PDF Merger",
-      description: "Combine multiple PDF files into one document",
+      description: "Combine multiple PDF files into one document with drag-and-drop reordering",
+      functions: [
+        "Upload multiple PDFs at once",
+        "Reorder files before merging",
+        "Preview each PDF before merge",
+        "Remove unwanted files easily"
+      ],
       color: "bg-purple-50",
       iconColor: "text-purple-600",
       link: "/merger",
-      available: false
+      available: true
     },
     {
       id: "pdf-to-images",
       icon: Image,
       title: "PDF to Images",
-      description: "Convert PDF pages to JPG or PNG images",
+      description: "Convert PDF pages to high-quality JPG or PNG images with custom settings",
+      functions: [
+        "Choose PNG or JPEG format",
+        "Adjust quality (50-100%)",
+        "Scale resolution (1x-4x)",
+        "Download individual or all images"
+      ],
       color: "bg-green-50",
       iconColor: "text-green-600",
       link: "/pdf-to-images",
-      available: false
+      available: true
     },
     {
       id: "image-to-pdf",
       icon: FileImage,
       title: "Image to PDF",
-      description: "Convert images to PDF documents instantly",
+      description: "Convert multiple images to PDF with custom page sizes and margins",
+      functions: [
+        "Support PNG, JPEG, WEBP, GIF, BMP",
+        "Reorder images before conversion",
+        "Choose page size (A4, Letter, Fit)",
+        "Customize margins and quality"
+      ],
       color: "bg-orange-50",
       iconColor: "text-orange-600",
       link: "/image-to-pdf",
-      available: false
+      available: true
     },
     {
       id: "compressor",
       icon: Minimize2,
       title: "PDF Compressor",
-      description: "Reduce PDF file size without losing quality",
+      description: "Reduce PDF file size while maintaining quality with smart compression",
+      functions: [
+        "Adjust image quality slider",
+        "Remove metadata option",
+        "See before/after file sizes",
+        "View compression ratio"
+      ],
       color: "bg-red-50",
       iconColor: "text-red-600",
       link: "/compressor",
-      available: false
+      available: true
     },
     {
       id: "extractor",
       icon: FileText,
       title: "Page Extractor",
-      description: "Extract specific pages from your PDF",
+      description: "Extract specific pages from PDF using flexible range syntax",
+      functions: [
+        "Use ranges like '1-5, 8, 10-12'",
+        "Preview extracted pages",
+        "Validate page numbers",
+        "Download extracted PDF"
+      ],
       color: "bg-indigo-50",
       iconColor: "text-indigo-600",
-      link: "/extractor",
-      available: false
+      link: "/page-extractor",
+      available: true
     }
   ];
 
@@ -273,6 +309,18 @@ const Home = () => {
                       <p className="text-gray-600 leading-relaxed">
                         {tool.description}
                       </p>
+                      
+                      {/* Function List */}
+                      {tool.functions && (
+                        <ul className="space-y-2 pt-2">
+                          {tool.functions.map((func, index) => (
+                            <li key={index} className="flex items-start gap-2 text-sm text-gray-700">
+                              <CheckCircle2 className={`w-4 h-4 mt-0.5 flex-shrink-0 ${tool.iconColor}`} />
+                              <span>{func}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                       
                       {tool.available && (
                         <div className="flex items-center gap-2 text-black font-semibold pt-2">
